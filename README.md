@@ -1,6 +1,6 @@
 # Muse Glimmer 1.5 · Apple Silicon · Splash
 
-[Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) on a 48 GB Mac, served by [Splash](https://github.com/incoai/splash) with the DFlash 2 draft published alongside the model: twelve concurrent requests, a 256K context cap each, vision enabled.
+[Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B) on a 48 GB Mac, served by [Splash](https://github.com/incoai/splash) with the DFlash 2 draft published alongside the model: twelve concurrent requests, a 256K context cap each, vision and video input enabled.
 
 | Measured on a MacBook Pro (M5 Pro, 20-core GPU, 48 GB) | |
 |---|---|
@@ -40,10 +40,12 @@ This checks the machine, installs Splash through Homebrew when needed, downloads
 | Context | 262,144 tokens (256K) per request; the model's native window is 1,048,576 |
 | Concurrency | 12 requests at once; further requests wait in the queue (32 entries) |
 | Memory | `--max-memory 36G`, with int8 KV and auto activations |
-| Vision | on (`mmproj-Muse-Glimmer-1.5-30B-INT4.gguf`); text, image, PDF and video inputs, with image encoding using temporary scratch |
+| Vision | on (`mmproj-Muse-Glimmer-1.5-30B-INT4.gguf`); text, image, PDF and video inputs, with image and video encoding using temporary scratch |
 | Cache | the prefix cache is held in memory only (no `--persistent-cache`); weights stay loaded between requests |
 
 The INT4-Q4_K GGUF is the quantization Meta published for this model. The model's Hub repository also ships a `dflash-*.gguf` file; the launch flags of record do not use it — Splash loads the pinned INT4 assistant draft instead, which is what the measured numbers below were taken with.
+
+Image and video input share the INT4 vision projector. Video arrives as a `video_url` content part (or its `input_video` or `video` aliases) carrying a base64 `data:video/mp4` or `data:video/quicktime` URL of at most 64 MiB; Splash samples it at 2 fps to at most 600 frames.
 
 ## Memory and context
 
@@ -93,7 +95,7 @@ The benchmark is [SparkDash](https://github.com/MiaAI-Lab/sparkDash) 2.91.0 by M
 ## Limits
 
 - One machine and one Splash version; figures come from SparkDash 2.91.0, with no independent harness. Decode uses SparkDash's fixed prose and code prompts at 400 tokens, temperature 0.7 and thinking on, so draft acceptance and speed will vary.
-- The decode and prefill tables use text-only prompts. Vision is enabled on the server, but image, PDF and video request latency was not benchmarked; image input was checked in a round-trip.
+- The decode and prefill tables use text-only prompts. Vision is enabled on the server, but image, PDF and video request latency was not benchmarked; image and video input were each checked in a round-trip.
 - The 12-lane plan serves the full 1M context, but a load approaching the 2.63M-token pool spills KV to SSD; long 12-agent sessions were not soak-tested. The committed example profile stays loopback-only and `validate.sh` enforces it.
 
 ## Install notes
