@@ -1,7 +1,7 @@
 {
   "what": "Sanitized Splash /status memory plan for this serving configuration, read under the macOS default GPU wired limit",
-  "captured_utc": "2026-12-20T14:05:00Z",
-  "splash": "Splash 1.9.0",
+  "captured_utc": "2026-12-26T13:24:19Z",
+  "splash": "Splash 1.9.2",
   "machine": {
     "model": "MacBook Pro",
     "chip": "Apple M5 Pro",
@@ -9,7 +9,7 @@
     "memory_gb": 48,
     "macos": "26.4"
   },
-  "launch_flags": "--max-memory 36G --max-context 262144 --max-concurrent-requests 12 --kv-format int8 --activations bf16 --idle-release off",
+  "launch_flags": "--max-memory 36G --max-context 262144 --max-concurrent-requests 12 --kv-format int8 --activations auto --idle-release off",
   "status": {
     "vision": true,
     "input_modalities": [
@@ -21,19 +21,19 @@
     "memory_plan": {
       "budget": {
         "hard_budget_bytes": 38654705664,
-        "fixed_runtime_bytes": 21500706816,
-        "dynamic_budget_bytes": 17153998848,
-        "kv_capacity_tokens": 2445216,
-        "kv_capacity_bytes": 16868966400,
+        "fixed_runtime_bytes": 20174372864,
+        "dynamic_budget_bytes": 18480332800,
+        "kv_capacity_tokens": 2625440,
+        "kv_capacity_bytes": 18106023936,
         "vision_weights_bytes": 1666072576,
         "maximum_batch_width": 12,
         "concurrent_requests": 12,
         "default_lanes_context_tokens": 0,
-        "target_weights_bytes": 15683878912,
-        "draft_weights_bytes": 1709703168,
+        "target_weights_bytes": 14441709568,
+        "draft_weights_bytes": 1589968896,
         "lane_state_bytes": 49610752,
-        "shared_prefill_bytes": 463552512,
-        "shared_decode_bytes": 276709376
+        "shared_prefill_bytes": 512442368,
+        "shared_decode_bytes": 281772032
       }
     }
   }

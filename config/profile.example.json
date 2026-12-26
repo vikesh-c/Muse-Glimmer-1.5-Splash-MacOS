@@ -12,7 +12,7 @@
   "device": "AppleSilicon",
   "engine": {
     "name": "Splash",
-    "testedVersion": "1.9.0",
+    "testedVersion": "1.9.2",
     "homebrewFormula": "incoai/tap/splash",
     "requires": "macOS 26.4 or later, Apple M3 or newer",
     "note": "Splash is the only install: Homebrew formula, its own Python. Every number in this repo is measured with the tested version."
@@ -23,20 +23,20 @@
     "languageOnly": false,
     "maxMemory": "36G",
     "kvFormat": "int8",
-    "activations": "bf16",
+    "activations": "auto",
     "persistentCache": false,
     "idleRelease": "off",
     "verifyRows": "auto",
-    "note": "The launch flags of record. scripts/start.sh composes `splash serve` from these values and the artifacts below. Vision is on: the INT4 vision projector (mmproj-Muse-Glimmer-1.5-30B-INT4.gguf) is loaded and --language-only is not passed. --kv-format int8 and --activations bf16 are Splash's defaults and are passed explicitly from the profile. The DFlash 2 draft is pinned explicitly, unlike the family default, so the selection hash includes its revision. Measured at --max-memory 36G with vision enabled: fixed runtime 20.02 GiB, dynamic budget 15.98 GiB, KV pool 15.71 GiB = 2,445,216 tokens (76,800 pages of 32 tokens at 219,648 bytes per page: 52 attention layers, int8 KV; 2,457,600 theoretical tokens minus 387 pages / 12,384 tokens reserved), maximum_batch_width 12, default_lanes_context_tokens 0. --verify-rows auto is Splash's default and is not passed; any other value is passed as --verify-rows. The prefix cache does not persist (no --persistent-cache): it is held in memory only, and Splash's 32 GiB disk limit stays unused."
+    "note": "The launch flags of record. scripts/start.sh composes `splash serve` from these values and the artifacts below. Vision is on: the INT4 vision projector (mmproj-Muse-Glimmer-1.5-30B-INT4.gguf) is loaded and --language-only is not passed. --kv-format int8 and --activations auto are Splash 1.9.2's defaults and are passed explicitly from the profile. The INT4 (fractional_q4) DFlash 2 draft is pinned explicitly, unlike the family default, so the selection hash includes its revision. Measured at --max-memory 36G with vision enabled: fixed runtime 18.79 GiB, dynamic budget 17.21 GiB, KV pool 16.86 GiB = 2,625,440 tokens (82,432 pages of 32 tokens at 219,648 bytes per page: 52 attention layers, int8 KV; 2,637,824 theoretical tokens minus 387 pages / 12,384 tokens reserved), maximum_batch_width 12, default_lanes_context_tokens 0. --verify-rows auto is Splash's default and is not passed; any other value is passed as --verify-rows. The prefix cache does not persist (no --persistent-cache): it is held in memory only, and Splash's 32 GiB disk limit stays unused."
   },
   "memory": {
     "ramTierGb": 48,
     "gpuWiredLimitMb": 0,
     "measured": {
-      "fixedRuntimeGiB": 20.02,
-      "dynamicBudgetGiB": 15.98,
-      "kvCapacityTokens": 2445216,
-      "kvCapacityGiB": 15.71,
+      "fixedRuntimeGiB": 18.79,
+      "dynamicBudgetGiB": 17.21,
+      "kvCapacityTokens": 2625440,
+      "kvCapacityGiB": 16.86,
       "maximumBatchWidth": 12,
       "defaultLanesContextTokens": 0
     },
@@ -46,18 +46,18 @@
     "modelRepo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
     "modelVariant": "INT4-Q4_K",
     "modelRevision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
-    "draftRepo": "meta-models/Muse-Glimmer-1.5-30B-assistant",
-    "draftRevision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
-    "draftRole": "The BF16 DFlash 2 draft published alongside the model (assistant weights), 1.59 GiB resident. Splash loads it with --draft-model and --draft-revision; the repo ships no separate draft repository, so the target repo's dflash-*.gguf file is not used.",
+    "draftRepo": "meta-models/Muse-Glimmer-1.5-30B-INT4-assistant",
+    "draftRevision": "1966a87abdb368b106ae19d1382667ecf6d0b928",
+    "draftRole": "The INT4 (fractional_q4) DFlash 2 draft published alongside the model, 1.63 GB on disk and 1.59 GiB resident. Splash 1.9.1+ loads it with --draft-model and --draft-revision; the repo ships no separate draft repository, so the target repo's dflash-*.gguf file is not used.",
     "modelFiles": [
       { "name": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf", "bytes": 15686273440, "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91" },
       { "name": "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf", "bytes": 1664293760, "sha256": "7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827" }
     ],
     "draftFiles": [
-      { "name": "config.json", "bytes": 1173, "sha256": "95cc5118840ab82671bce4f68b05d670b27794a1c7eedc4fdfe15e39a404f92c" },
-      { "name": "model.safetensors", "bytes": 5544328424, "sha256": "8efd4ed1bdafd9f0b606a58a5c6d7fe36ae56cc0b64989140a0c5f1a8cbeecfa" }
+      { "name": "config.json", "bytes": 1356, "sha256": "f513e471699003d152b5bebebe8c79eae13847deb014818500339fa0d6b6cf34" },
+      { "name": "model.safetensors", "bytes": 1750416504, "sha256": "65247c973f2469b9766c89d3792a57f58977aef0231b0509dab86810ba5d962e" }
     ],
-    "artifactsNote": "The INT4-Q4_K GGUF, the INT4 vision projector and the pinned BF16 DFlash 2 assistant draft at the pinned revisions. Splash downloads them anonymously from huggingface.co at those commits; bootstrap.sh then checks every file against its size and sha256 value, and Splash installs from the Hub cache with --offline. Model and draft are Apache-2.0 upstream; this repo redistributes neither."
+    "artifactsNote": "The INT4-Q4_K GGUF, the INT4 vision projector and the pinned INT4 (fractional_q4) DFlash 2 assistant draft at the pinned revisions. Splash downloads them anonymously from huggingface.co at those commits; bootstrap.sh then checks every file against its size and sha256 value, and Splash installs from the Hub cache with --offline. Model and draft are Apache-2.0 upstream; this repo redistributes neither."
   },
   "api": {
     "baseUrl": "http://127.0.0.1:8000/v1",
@@ -66,12 +66,12 @@
   },
   "capacity": {
     "configuredContextTokens": 262144,
-    "measuredKvTokenCapacity": 2445216,
-    "largestBenchmarkPromptTokens": 196780,
+    "measuredKvTokenCapacity": 2625440,
+    "largestBenchmarkPromptTokens": 196778,
     "benchmarkRuns": 1,
     "benchmarkCompletionTokens": 400,
     "benchmarkConcurrency": 12,
-    "note": "The server of record caps context at 262,144 (256K) with --max-context and runs up to 12 concurrent requests. With the INT4 vision projector loaded, the KV pool at --max-memory 36G holds 2,445,216 int8 tokens (15.71 GiB), and Splash reports concurrent_requests=12 and default_lanes_context_tokens=0: twelve lanes did not shorten the context the plan serves. Twelve lanes at the full 256K cap would need 3,145,728 tokens — 700,512 more than the pool; pages are allocated on demand, so the cap is a ceiling, not a preallocation. The 12-lane cap is a ceiling, not a preallocation."
+    "note": "The server of record caps context at 262,144 (256K) with --max-context and runs up to 12 concurrent requests. With the INT4 vision projector loaded, the KV pool at --max-memory 36G holds 2,625,440 int8 tokens (16.86 GiB), and Splash reports concurrent_requests=12 and default_lanes_context_tokens=0: twelve lanes did not shorten the context the plan serves. Twelve lanes at the full 256K cap would need 3,145,728 tokens — 520,288 more than the pool; pages are allocated on demand, so the cap is a ceiling, not a preallocation. The 12-lane cap is a ceiling, not a preallocation."
   },
   "safety": {
     "launchRequiresLoopback": true,

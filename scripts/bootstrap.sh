@@ -9,7 +9,7 @@
 #      memory tier or more.
 #   2. Installs Splash through Homebrew when it is missing.
 #   3. Has Splash install the pinned model and draft when it has not: one
-#      online start, which downloads about 22.9 GB on a first run. What
+#      online start, which downloads about 19.1 GB on a first run. What
 #      Splash recorded is then checked against the pins and every file against
 #      its size and sha256 value.
 #   4. Launches the server offline (start.sh).
@@ -92,7 +92,7 @@ if [[ "$RECORD" != *"$NEED_TARGET"* || "$RECORD" != *"$NEED_DRAFT"* || -n "$MISS
     # Splash has no install command: one online start makes it download and
     # install the selection. Every later start is offline (start.sh).
     echo "Splash has not installed these revisions, or a pinned file is missing. One online start installs them;"
-    echo "a first run downloads about 22.9 GB (progress: tail -f the log below)."
+    echo "a first run downloads about 19.1 GB (progress: tail -f the log below)."
     if [[ -f "$PID_FILE" ]]; then
         "$(dirname "${BASH_SOURCE[0]}")/stop.sh"
     fi

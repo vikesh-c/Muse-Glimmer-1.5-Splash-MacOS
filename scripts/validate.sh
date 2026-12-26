@@ -5,7 +5,7 @@
 #
 # Checks: bash syntax of all scripts, JSON validity of every config and result
 # file, the profile's identity and safety invariants, that the README's
-# performance tables and prose ratios match results/sparkdash-2026-12-20.json
+# performance tables and prose ratios match results/sparkdash-2026-12-26.json
 # and the status snapshot (including the measured vision/draft sizes and the
 # recorded decode request settings), and forbidden content in every tracked
 # text file: credentials, absolute user paths, private network addresses, and
@@ -34,7 +34,7 @@ done < <(find "$ROOT" -name '*.json' -type f -not -path '*/.git/*' -print0 2>/de
 
 # --- Required files and script modes -------------------------------------------------
 for rel in README.md SECURITY.md LICENSE config/profile.example.json \
-    results/sparkdash-2026-12-20.json results/status-default-wired-limit.json \
+    results/sparkdash-2026-12-26.json results/status-default-wired-limit.json \
     .github/workflows/validate.yaml; do
     [[ -f "$ROOT/$rel" ]] || add_error "Missing required file: $rel"
 done
@@ -136,8 +136,8 @@ if p.get('parallel') != 12:
 if p.get('context') != 262144 or p.get('maxContext') != 1048576:
     errors.append('context must be 262144 of the 1048576 native window')
 m = p.get('memory', {})
-if m.get('ramTierGb') != 48 or m.get('measured', {}).get('kvCapacityTokens') != 2445216:
-    errors.append('memory tier must be the measured 48 GB vision plan (2,445,216 KV tokens)')
+if m.get('ramTierGb') != 48 or m.get('measured', {}).get('kvCapacityTokens') != 2625440:
+    errors.append('memory tier must be the measured 48 GB vision plan (2,625,440 KV tokens)')
 if m.get('measured', {}).get('maximumBatchWidth') != 12:
     errors.append('measured maximumBatchWidth must be 12')
 s = p.get('splash', {})
@@ -169,14 +169,14 @@ fi
 
 # --- Benchmark results against the README and status snapshot ------------------------
 # Every row of the README's performance tables must be the row this file
-# produces from results/sparkdash-2026-12-20.json, and the status snapshot must
+# produces from results/sparkdash-2026-12-26.json, and the status snapshot must
 # agree with the profile's measured memory plan.
 python3 - "$ROOT" <<'PY' || add_error "README and benchmark results disagree"
 import json, os, sys
 root = sys.argv[1]
 try:
     profile = json.load(open(os.path.join(root, "config", "profile.example.json")))
-    results = json.load(open(os.path.join(root, "results", "sparkdash-2026-12-20.json")))
+    results = json.load(open(os.path.join(root, "results", "sparkdash-2026-12-26.json")))
     status_wrapper = json.load(open(os.path.join(root, "results", "status-default-wired-limit.json")))
     readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
 except (OSError, ValueError) as exc:
@@ -209,31 +209,32 @@ b = s.get("memory_plan", {}).get("budget", {})
 measured = profile.get("memory", {}).get("measured", {})
 require(s.get("vision") is True, "status snapshot must have vision enabled")
 require(s.get("input_modalities") == ["text", "image", "pdf", "video"], "status snapshot must advertise text, image, PDF and video inputs")
-require(b.get("kv_capacity_tokens") == measured.get("kvCapacityTokens") == 2445216, "status KV capacity must match profile measured value")
+require(b.get("kv_capacity_tokens") == measured.get("kvCapacityTokens") == 2625440, "status KV capacity must match profile measured value")
 for measured_key, budget_key in (("fixedRuntimeGiB", "fixed_runtime_bytes"), ("dynamicBudgetGiB", "dynamic_budget_bytes"), ("kvCapacityGiB", "kv_capacity_bytes")):
     require(abs(measured.get(measured_key, -1) - b.get(budget_key, -1) / 1024 ** 3) < 0.02, f"profile measured {measured_key} must match the status snapshot's {budget_key}")
 require(b.get("maximum_batch_width") == profile.get("parallel") == 12, "status maximum batch width must match profile parallel")
 require(b.get("concurrent_requests") == 12, "status concurrent requests must be 12")
 require(b.get("default_lanes_context_tokens") == 0, "status default lane context must be 0")
 # The status weight fields are resident (loaded) sizes, not file sizes: the
-# vision projector loads within a few MB of its file size, while the draft
-# is resident within a third of its file size. Bound them against the pinned
-# file sizes rather than equating them.
+# vision projector loads within a few MB of its file size, the INT4
+# (fractional_q4) draft loads to about 91% of its file size, and Splash
+# 1.9.2's plan reports target weights at about 92% of the target GGUF file.
+# Bound them against the pinned file sizes rather than equating them.
 mmproj = next((e for e in profile.get("artifacts", {}).get("modelFiles", []) if e.get("name") == "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"), {})
 draft_file = next((e for e in profile.get("artifacts", {}).get("draftFiles", []) if e.get("name") == "model.safetensors"), {})
 target_file = next((e for e in profile.get("artifacts", {}).get("modelFiles", []) if e.get("name") == "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"), {})
 require(0.9 * mmproj.get("bytes", 0) <= b.get("vision_weights_bytes", 0) <= 1.05 * mmproj.get("bytes", 0), "status vision_weights_bytes must be within 10% of the pinned mmproj file size")
-require(0.2 * draft_file.get("bytes", 0) <= b.get("draft_weights_bytes", 0) <= 0.45 * draft_file.get("bytes", 0), "status draft_weights_bytes must be within 20-45% of the pinned draft file size (resident, not file, size)")
-require(0.95 * target_file.get("bytes", 0) <= b.get("target_weights_bytes", 0) <= 1.05 * target_file.get("bytes", 0), "status target_weights_bytes must be within 5% of the pinned target GGUF file size")
+require(0.85 * draft_file.get("bytes", 0) <= b.get("draft_weights_bytes", 0) <= 1.05 * draft_file.get("bytes", 0), "status draft_weights_bytes must be within 85-105% of the pinned draft file size (resident, not file, size)")
+require(0.9 * target_file.get("bytes", 0) <= b.get("target_weights_bytes", 0) <= 1.05 * target_file.get("bytes", 0), "status target_weights_bytes must be within 10% of the pinned target GGUF file size")
 # KV page arithmetic: 219,648 bytes per 32-token page, 32 tokens per page.
-# kv_capacity_bytes covers all 76,800 pages; kv_capacity_tokens excludes
+# kv_capacity_bytes covers all 82,432 pages; kv_capacity_tokens excludes
 # the 387-page window floor (kv_window.floor_pages in the live /status).
-require(b.get("kv_capacity_bytes") == 76800 * 219648, "kv_capacity_bytes must be 76,800 pages at 219,648 bytes")
-require(b.get("kv_capacity_tokens") == (76800 - 387) * 32, "kv_capacity_tokens must be (76,800 - 387) pages of 32")
+require(b.get("kv_capacity_bytes") == 82432 * 219648, "kv_capacity_bytes must be 82,432 pages at 219,648 bytes")
+require(b.get("kv_capacity_tokens") == (82432 - 387) * 32, "kv_capacity_tokens must be (82,432 - 387) pages of 32")
 require(status_wrapper.get("status", {}).get("memory_plan", {}).get("model", {}).get("kv_page_bytes") in (None, 219648), "status kv_page_bytes must be 219648 where reported")
 require("instance" not in s and "device_name" not in json.dumps(status_wrapper), "status snapshot must not contain host or device identifiers")
 flags = status_wrapper.get("launch_flags", "")
-for flag in ("--max-memory 36G", "--max-context 262144", "--max-concurrent-requests 12", "--kv-format int8", "--activations bf16", "--idle-release off"):
+for flag in ("--max-memory 36G", "--max-context 262144", "--max-concurrent-requests 12", "--kv-format int8", "--activations auto", "--idle-release off"):
     require(flag in flags, f"status launch_flags missing {flag}")
 require("--language-only" not in flags, "status launch_flags must not include --language-only")
 # The decode request settings must be recorded, not asserted from memory.
@@ -244,8 +245,8 @@ for prompt_type in ("prose", "code"):
     for entry in results.get("decode", {}).get(prompt_type, []):
         chunks = entry.get("reasoning_chunks", {})
         require(chunks.get("min") == chunks.get("median") == chunks.get("max") == 397, f"decode {prompt_type} parallel {entry.get('parallel')} must record reasoning chunks 397")
-require(results.get("prefill_job", {}).get("cached_tokens") == 128, "prefill_job.cached_tokens must be recorded as 128")
-require("128 cached tokens" in readme, "README must state the 128 cached tokens on every prefill prompt")
+require(results.get("prefill_job", {}).get("cached_tokens") == 0, "prefill_job.cached_tokens must be recorded as 0")
+require("0 cached tokens" in readme, "README must state the 0 cached tokens on every prefill prompt")
 missing = []
 for prose, code in zip(results["decode"]["prose"], results["decode"]["code"]):
     row = (f"| {prose['parallel']} | {prose['per_stream_tok_s']['mean']:.1f} | {prose['total_tok_s']['mean']:.1f} | "

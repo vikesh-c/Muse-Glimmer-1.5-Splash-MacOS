@@ -480,7 +480,7 @@ PY
 }
 
 # --- Splash's record of what it installed -----------------------------------------
-# Splash 1.9.0 records a selection in a model.json with the sources it linked
+# Splash 1.9.2 records a selection in a model.json with the sources it linked
 # (each entry has a repo and a revision) and "files" keyed by
 # path-in-installation, carrying the digest and the absolute path on disk.
 # Where the selection sits depends on the launch options: with --revision,
